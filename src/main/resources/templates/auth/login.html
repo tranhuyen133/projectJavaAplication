@@ -1,10 +1,111 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Đăng nhập</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="container center">
+  <div class="card auth-card">
+    <h2>Đăng nhập</h2>
+    <p class="muted">Vui lòng nhập tài khoản để tiếp tục</p>
+
+    <!-- Chỉ hiện khi Spring Security redirect về /login?error=true -->
+    <!-- Nghĩa là có gửi form lên server nhưng tài khoản/mật khẩu sai -->
+    <div class="alert error" id="serverError" th:if="${param.error}">
+      Email hoặc mật khẩu không đúng.
+    </div>
+
+    <div class="alert success" th:if="${param.logout}">
+      Bạn đã đăng xuất thành công.
+    </div>
+
+    <div class="alert success" th:if="${param.registered}">
+      Đăng ký thành công. Hãy đăng nhập.
+    </div>
+
+    <form method="post" action="/login" id="loginForm" novalidate>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email"
+               id="email"
+               name="username"
+               placeholder="Nhập email">
+
+        <small class="field-error" id="emailError"></small>
+      </div>
+
+      <div class="form-group">
+        <label>Mật khẩu</label>
+        <input type="password"
+               id="password"
+               name="password"
+               placeholder="Nhập mật khẩu">
+
+        <small class="field-error" id="passwordError"></small>
+      </div>
+
+      <button class="btn full" type="submit">Đăng nhập</button>
+    </form>
+
+    <p class="bottom-text">
+      Chưa có tài khoản?
+      <a href="/register">Đăng ký ngay</a>
+    </p>
+
+<!--    <div class="demo-box">-->
+<!--      <strong>Tài khoản demo:</strong>-->
+<!--      <p>Patient: patient@gmail.com / 123456</p>-->
+<!--      <p>Doctor: doctor@gmail.com / 123456</p>-->
+<!--      <p>Admin: admin@gmail.com / 123456</p>-->
+<!--    </div>-->
+  </div>
+</div>
+
+<script>
+  const loginForm = document.getElementById("loginForm");
+
+  loginForm.addEventListener("submit", function (event) {
+    let valid = true;
+
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+
+    const emailError = document.getElementById("emailError");
+    const passwordError = document.getElementById("passwordError");
+    const serverError = document.getElementById("serverError");
+
+    emailError.textContent = "";
+    passwordError.textContent = "";
+
+    emailInput.classList.remove("input-error");
+    passwordInput.classList.remove("input-error");
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    if (email === "") {
+      emailError.textContent = "Vui lòng nhập email";
+      emailInput.classList.add("input-error");
+      valid = false;
+    }
+
+    if (password === "") {
+      passwordError.textContent = "Vui lòng nhập mật khẩu";
+      passwordInput.classList.add("input-error");
+      valid = false;
+    }
+
+    // Nếu lỗi do bỏ trống thì không hiện lỗi "Email hoặc mật khẩu không đúng"
+    if (!valid) {
+      if (serverError) {
+        serverError.style.display = "none";
+      }
+
+      event.preventDefault();
+    }
+  });
+</script>
 </body>
 </html>

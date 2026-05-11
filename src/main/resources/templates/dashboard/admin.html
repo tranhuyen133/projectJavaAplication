@@ -1,10 +1,51 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Dashboard Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/medicines">Quản lý thuốc</a>
+    <a href="/admin/dispense">Cấp phát thuốc</a>
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h1>Trang quản trị viên</h1>
+      <p>Chào mừng Admin đến với hệ thống Smart HealthyCare.</p>
+      <p class="muted">Bạn có thể quản lý thuốc và cấp phát thuốc theo đơn đã kê.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Quản lý thuốc</h3>
+        <p>Thêm, xem, sửa, xóa danh mục thuốc.</p>
+        <a class="btn small" href="/admin/medicines">Vào quản lý thuốc</a>
+      </div>
+
+      <div class="card">
+        <h3>Cấp phát thuốc</h3>
+        <p>Kiểm tra tồn kho và xác nhận phát thuốc.</p>
+        <a class="btn small" href="/admin/dispense">Vào cấp phát</a>
+      </div>
+
+      <div class="card">
+        <h3>Tất cả đơn thuốc</h3>
+        <p>Xem các đơn thuốc chờ cấp phát và đã phát.</p>
+        <a class="btn small secondary" href="/admin/dispense/all">Xem tất cả</a>
+      </div>
+    </div>
+  </main>
+</div>
 </body>
 </html>

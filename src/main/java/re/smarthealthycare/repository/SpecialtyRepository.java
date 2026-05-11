@@ -1,4 +1,9 @@
 package re.smarthealthycare.repository;
 
-public class SpecialtyRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import re.smarthealthycare.model.entity.Specialty;
+
+public interface SpecialtyRepository extends JpaRepository<Specialty, Long> {
+
+    boolean existsByNameIgnoreCase(String name);
 }

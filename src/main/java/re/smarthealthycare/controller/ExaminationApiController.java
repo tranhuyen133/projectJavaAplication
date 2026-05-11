@@ -1,14 +1,14 @@
 package re.smarthealthycare.controller;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import re.smarthealthycare.model.dto.ExaminationRequest;
 import re.smarthealthycare.model.entity.Appointment;
 import re.smarthealthycare.model.entity.User;
-import re.smarthealthycare.repository.UserRepository;
 import re.smarthealthycare.service.ExaminationService;
+import re.smarthealthycare.service.SessionUserService;
 
 import java.util.List;
 import java.util.Map;
@@ -19,21 +19,21 @@ import java.util.Map;
 public class ExaminationApiController {
 
     private final ExaminationService examinationService;
-    private final UserRepository userRepository;
+    private final SessionUserService sessionUserService;
 
     @GetMapping
-    public List<Appointment> pendingAppointments(Authentication authentication) {
-        User doctor = getCurrentUser(authentication);
+    public List<Appointment> pendingAppointments(HttpSession session) {
+        User doctor = sessionUserService.getCurrentUser(session);
         return examinationService.getPendingAppointmentsForDoctor(doctor);
     }
 
     @PostMapping("/{appointmentId}")
     public Map<String, Object> completeExamination(
             @PathVariable Long appointmentId,
-            Authentication authentication,
+            HttpSession session,
             @Valid @RequestBody ExaminationRequest request
     ) {
-        User doctor = getCurrentUser(authentication);
+        User doctor = sessionUserService.getCurrentUser(session);
 
         examinationService.completeExamination(appointmentId, doctor, request);
 
@@ -42,10 +42,4 @@ public class ExaminationApiController {
                 "appointmentId", appointmentId
         );
     }
-
-    private User getCurrentUser(Authentication authentication) {
-        return userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy user"));
-    }
 }
-

@@ -1,10 +1,100 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Hồ sơ cá nhân</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+
+    <a th:if="${user.role.name() == 'PATIENT'}" href="/patient/dashboard">Dashboard</a>
+    <a th:if="${user.role.name() == 'DOCTOR'}" href="/doctor/dashboard">Dashboard</a>
+    <a th:if="${user.role.name() == 'ADMIN'}" href="/admin/dashboard">Dashboard</a>
+
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h1>Hồ sơ cá nhân</h1>
+      <p class="muted">Email: <span th:text="${user.email}"></span></p>
+      <p class="muted">Vai trò: <span th:text="${user.role}"></span></p>
+
+      <div class="alert success" th:if="${param.success}">
+        Cập nhật hồ sơ thành công.
+      </div>
+
+      <form method="post" action="/profile" th:object="${updateProfileRequest}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Họ tên</label>
+            <input type="text" th:field="*{fullName}">
+          </div>
+
+          <div class="form-group">
+            <label>Số điện thoại</label>
+            <input type="text" th:field="*{phone}">
+          </div>
+
+          <div class="form-group">
+            <label>Địa chỉ</label>
+            <input type="text" th:field="*{address}">
+          </div>
+
+          <div class="form-group">
+            <label>Ngày sinh</label>
+            <input type="date" th:field="*{dateOfBirth}">
+          </div>
+
+          <div class="form-group">
+            <label>Giới tính</label>
+            <select th:field="*{gender}">
+              <option value="">-- Chọn --</option>
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+        </div>
+
+        <div th:if="${user.role.name() == 'DOCTOR'}">
+          <hr>
+          <h2>Thông tin bác sĩ</h2>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Chuyên khoa</label>
+              <input type="text" th:field="*{specialty}">
+            </div>
+
+            <div class="form-group">
+              <label>Bằng cấp</label>
+              <input type="text" th:field="*{degree}">
+            </div>
+
+            <div class="form-group">
+              <label>Nơi làm việc</label>
+              <input type="text" th:field="*{workplace}">
+            </div>
+
+            <div class="form-group">
+              <label>Số năm kinh nghiệm</label>
+              <input type="number" th:field="*{yearsOfExperience}">
+            </div>
+          </div>
+        </div>
+
+        <button class="btn" type="submit">Lưu hồ sơ</button>
+      </form>
+    </div>
+  </main>
+</div>
 </body>
 </html>

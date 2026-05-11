@@ -1,10 +1,97 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Cấp phát thuốc</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/medicines">Quản lý thuốc</a>
+    <a href="/admin/dispense">Cấp phát thuốc</a>
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <div class="page-header">
+        <div>
+          <h1>Cấp phát thuốc</h1>
+          <p class="muted">
+            CORE-08: Kiểm tra tồn kho và xác nhận phát thuốc cho đơn đang chờ cấp phát.
+          </p>
+        </div>
+
+        <div class="actions">
+          <a class="btn small" href="/admin/dispense">Đơn chờ cấp phát</a>
+          <a class="btn small secondary" href="/admin/dispense/all">Tất cả đơn</a>
+        </div>
+      </div>
+
+      <div class="alert success" th:if="${param.dispensed}">
+        Xác nhận phát thuốc thành công. Tồn kho đã được cập nhật.
+      </div>
+
+      <table class="table">
+        <thead>
+        <tr>
+          <th>Mã đơn</th>
+          <th>Bệnh nhân</th>
+          <th>Bác sĩ</th>
+          <th>Ngày khám</th>
+          <th>Chẩn đoán</th>
+          <th>Trạng thái đơn</th>
+          <th>Ngày tạo</th>
+          <th>Hành động</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="prescription : ${prescriptions}">
+          <td th:text="${prescription.id}"></td>
+          <td th:text="${prescription.medicalRecord.patient.email}"></td>
+          <td th:text="${prescription.medicalRecord.doctor.userProfile.fullName}"></td>
+          <td th:text="${prescription.medicalRecord.appointment.appointmentDate}"></td>
+          <td th:text="${prescription.medicalRecord.diagnosis}"></td>
+
+          <td>
+                        <span class="status-pill"
+                              th:if="${prescription.status.name() == 'WAITING_DISPENSE'}">
+                            Chờ cấp phát
+                        </span>
+
+            <span class="status-pill success-pill"
+                  th:if="${prescription.status.name() == 'DISPENSED'}">
+                            Đã phát
+                        </span>
+          </td>
+
+          <td th:text="${#temporals.format(prescription.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+
+          <td>
+            <a class="btn small"
+               th:href="@{/admin/dispense/{id}(id=${prescription.id})}">
+              Xem chi tiết
+            </a>
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(prescriptions)}">
+          <td colspan="8" class="empty">
+            Không có đơn thuốc nào.
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
 </body>
 </html>

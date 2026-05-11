@@ -1,10 +1,58 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Dashboard Bệnh nhân</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/patient/dashboard">Dashboard</a>
+    <a href="/patient/appointments">Lịch khám của tôi</a>
+    <a href="/patient/appointments/create">Đặt lịch khám</a>
+    <a href="/patient/medical-history">Lịch sử khám</a>
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h1>Trang bệnh nhân</h1>
+      <p>Chào mừng bạn đến với hệ thống Smart HealthyCare.</p>
+      <p class="muted">Bạn có thể cập nhật hồ sơ, đặt lịch khám và xem lại hồ sơ bệnh án.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Hồ sơ cá nhân</h3>
+        <p>Xem và cập nhật thông tin cá nhân.</p>
+        <a class="btn small" href="/profile">Xem hồ sơ</a>
+      </div>
+
+      <div class="card">
+        <h3>Đặt lịch khám</h3>
+        <p>Chọn chuyên khoa, bác sĩ, ngày giờ và đặt lịch khám.</p>
+        <a class="btn small" href="/patient/appointments/create">Đặt lịch ngay</a>
+      </div>
+
+      <div class="card">
+        <h3>Lịch khám của tôi</h3>
+        <p>Xem lại danh sách lịch khám đã đặt và trạng thái lịch khám.</p>
+        <a class="btn small secondary" href="/patient/appointments">Xem lịch</a>
+      </div>
+
+      <div class="card">
+        <h3>Lịch sử khám bệnh</h3>
+        <p>Xem hồ sơ khám, chẩn đoán và đơn thuốc đã được kê.</p>
+        <a class="btn small" href="/patient/medical-history">Xem lịch sử</a>
+      </div>
+    </div>
+  </main>
+</div>
 </body>
 </html>

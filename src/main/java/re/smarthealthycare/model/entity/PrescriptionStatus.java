@@ -1,4 +1,6 @@
 package re.smarthealthycare.model.entity;
 
-public class PrescriptionStatus {
+public enum PrescriptionStatus {
+    WAITING_DISPENSE, // Chờ cấp phát thuốc
+    DISPENSED         // Đã phát thuốc
 }

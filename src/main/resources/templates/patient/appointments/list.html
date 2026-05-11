@@ -1,10 +1,245 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Lịch khám của tôi</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
-$END$
+
+<div class="layout">
+
+  <aside class="sidebar">
+
+    <h2>HealthyCare</h2>
+
+    <a href="/patient/dashboard">Dashboard</a>
+    <a href="/patient/appointments">Lịch khám của tôi</a>
+    <a href="/patient/appointments/create">Đặt lịch khám</a>
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">
+        Đăng xuất
+      </button>
+    </form>
+
+  </aside>
+
+  <main class="main">
+
+    <div class="card">
+
+      <div class="page-header">
+
+        <div>
+          <h1>Lịch khám của tôi</h1>
+          <p class="muted">
+            Danh sách lịch khám bạn đã đặt.
+          </p>
+        </div>
+
+        <a class="btn"
+           href="/patient/appointments/create">
+
+          + Đặt lịch khám
+        </a>
+
+      </div>
+
+      <div class="alert success"
+           th:if="${param.created}">
+        Đặt lịch khám thành công.
+      </div>
+
+      <div class="alert success"
+           th:if="${success}"
+           th:text="${success}">
+      </div>
+
+      <div class="alert error"
+           th:if="${error}"
+           th:text="${error}">
+      </div>
+
+      <table class="table">
+
+        <thead>
+
+        <tr>
+          <th>ID</th>
+          <th>Chuyên khoa</th>
+          <th>Bác sĩ</th>
+          <th>Ngày</th>
+          <th>Giờ</th>
+          <th>Lý do</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        <tr th:each="appointment : ${appointments}">
+
+          <td th:text="${appointment.id}"></td>
+
+          <td th:text="${appointment.specialty.name}"></td>
+
+          <td th:text="${appointment.doctor.email}"></td>
+
+          <td th:text="${appointment.appointmentDate}"></td>
+
+          <td th:text="${appointment.appointmentTime}"></td>
+
+          <td th:text="${appointment.reason}"></td>
+
+          <td>
+
+            <span class="status-pill"
+                  th:if="${appointment.status.name() == 'PENDING'}">
+
+              Chờ khám
+
+            </span>
+
+            <span class="status-pill success-pill"
+                  th:if="${appointment.status.name() == 'COMPLETED'}">
+
+              Đã khám
+
+            </span>
+
+            <span class="status-pill danger-pill"
+                  th:if="${appointment.status.name() == 'CANCELLED'}">
+
+              Đã hủy
+
+            </span>
+
+          </td>
+
+          <td>
+
+            <form th:action="@{/patient/appointments/{id}/cancel(id=${appointment.id})}"
+                  method="post"
+                  th:if="${appointment.status.name() == 'PENDING'}">
+
+              <button class="btn danger"
+                      type="submit"
+                      onclick="return showCancelModal(event)">
+
+                Hủy lịch
+
+              </button>
+
+            </form>
+
+            <span class="muted"
+                  th:if="${appointment.status.name() != 'PENDING'}">
+
+              Không khả dụng
+
+            </span>
+
+          </td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(appointments)}">
+
+          <td colspan="8" class="empty">
+
+            Bạn chưa có lịch khám nào.
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </main>
+
+</div>
+
+<!-- CANCEL MODAL -->
+
+<div class="modal-overlay hidden" id="cancelModal">
+
+  <div class="cancel-modal">
+
+    <div class="cancel-icon">
+      !
+    </div>
+
+    <h2>Xác nhận hủy lịch</h2>
+
+    <p>
+      Bạn có chắc chắn muốn hủy lịch khám này không?
+    </p>
+
+    <div class="cancel-actions">
+
+      <button class="btn secondary"
+              onclick="closeCancelModal()">
+
+        Quay lại
+
+      </button>
+
+      <button class="btn danger"
+              id="confirmCancelBtn">
+
+        Đồng ý hủy
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+  let cancelForm = null;
+
+  function showCancelModal(event) {
+
+    event.preventDefault();
+
+    cancelForm = event.target.closest("form");
+
+    document
+            .getElementById("cancelModal")
+            .classList.add("show");
+
+    return false;
+  }
+
+  function closeCancelModal() {
+
+    document
+            .getElementById("cancelModal")
+            .classList.remove("show");
+  }
+
+  document
+          .getElementById("confirmCancelBtn")
+          .addEventListener("click", function () {
+
+            if (cancelForm) {
+              cancelForm.submit();
+            }
+          });
+
+</script>
+
 </body>
 </html>

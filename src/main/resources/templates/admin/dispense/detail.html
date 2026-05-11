@@ -1,10 +1,135 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Chi tiết đơn thuốc</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/medicines">Quản lý thuốc</a>
+    <a href="/admin/dispense">Cấp phát thuốc</a>
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <div class="page-header">
+        <div>
+          <h1>Chi tiết đơn thuốc</h1>
+          <p class="muted">
+            Kiểm tra tồn kho từng thuốc trước khi xác nhận phát thuốc.
+          </p>
+        </div>
+
+        <a class="btn secondary" href="/admin/dispense">Quay lại</a>
+      </div>
+
+      <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+      <div class="history-detail-grid">
+        <div class="info-box">
+          <span class="info-label">Mã đơn thuốc</span>
+          <strong th:text="${prescription.id}"></strong>
+        </div>
+
+        <div class="info-box">
+          <span class="info-label">Bệnh nhân</span>
+          <strong th:text="${prescription.medicalRecord.patient.email}"></strong>
+        </div>
+
+        <div class="info-box">
+          <span class="info-label">Bác sĩ</span>
+          <strong th:text="${prescription.medicalRecord.doctor.email}"></strong>
+        </div>
+
+        <div class="info-box">
+          <span class="info-label">Ngày khám</span>
+          <strong th:text="${prescription.medicalRecord.appointment.appointmentDate}"></strong>
+        </div>
+
+        <div class="info-box">
+          <span class="info-label">Chẩn đoán</span>
+          <strong th:text="${prescription.medicalRecord.diagnosis}"></strong>
+        </div>
+
+        <div class="info-box">
+          <span class="info-label">Trạng thái</span>
+          <strong th:if="${prescription.status.name() == 'WAITING_DISPENSE'}">Chờ cấp phát</strong>
+          <strong th:if="${prescription.status.name() == 'DISPENSED'}">Đã phát</strong>
+        </div>
+      </div>
+
+      <hr>
+
+      <h2>Danh sách thuốc</h2>
+
+      <table class="table">
+        <thead>
+        <tr>
+          <th>STT</th>
+          <th>Tên thuốc</th>
+          <th>Đơn vị</th>
+          <th>Số lượng kê</th>
+          <th>Tồn kho hiện tại</th>
+          <th>Cách dùng</th>
+          <th>Kiểm tra</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="detail, iter : ${details}">
+          <td th:text="${iter.count}"></td>
+          <td th:text="${detail.medicine.name}"></td>
+          <td th:text="${detail.medicine.unit}"></td>
+          <td th:text="${detail.quantity}"></td>
+          <td th:text="${detail.medicine.stockQuantity}"></td>
+          <td th:text="${detail.instruction}"></td>
+          <td>
+                        <span class="status-pill success-pill"
+                              th:if="${detail.medicine.stockQuantity >= detail.quantity}">
+                            Đủ kho
+                        </span>
+
+            <span class="status-pill danger-pill"
+                  th:if="${detail.medicine.stockQuantity < detail.quantity}">
+                            Không đủ
+                        </span>
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(details)}">
+          <td colspan="7" class="empty">
+            Đơn thuốc này không có thuốc.
+          </td>
+        </tr>
+        </tbody>
+      </table>
+
+      <div class="actions" style="justify-content: flex-start; margin-top: 24px;">
+        <form method="post"
+              th:if="${prescription.status.name() == 'WAITING_DISPENSE'}"
+              th:action="@{/admin/dispense/{id}/confirm(id=${prescription.id})}"
+              onsubmit="return confirm('Xác nhận phát thuốc và trừ tồn kho?')">
+          <button class="btn" type="submit">Xác nhận phát thuốc</button>
+        </form>
+
+        <span class="status-pill success-pill"
+              th:if="${prescription.status.name() == 'DISPENSED'}">
+                    Đơn thuốc này đã được phát
+                </span>
+
+        <a class="btn secondary" href="/admin/dispense">Quay lại danh sách</a>
+      </div>
+    </div>
+  </main>
+</div>
 </body>
 </html>

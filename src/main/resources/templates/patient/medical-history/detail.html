@@ -1,10 +1,130 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Chi tiết hồ sơ khám</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/patient/dashboard">Dashboard</a>
+    <a href="/patient/appointments">Lịch khám của tôi</a>
+    <a href="/patient/appointments/create">Đặt lịch khám</a>
+    <a href="/patient/medical-history">Lịch sử khám</a>
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <div class="page-header">
+        <div>
+          <h1>Chi tiết hồ sơ khám</h1>
+          <p class="muted">Thông tin liên kết từ lịch hẹn, bệnh án, đơn thuốc và chi tiết thuốc.</p>
+        </div>
+
+        <a class="btn secondary" href="/patient/medical-history">Quay lại</a>
+      </div>
+
+      <div class="history-detail-grid">
+        <div class="info-box">
+          <span class="info-label">Mã hồ sơ</span>
+          <strong th:text="${record.id}"></strong>
+        </div>
+
+        <div class="info-box">
+          <span class="info-label">Ngày khám</span>
+          <strong th:text="${record.appointment.appointmentDate}"></strong>
+        </div>
+
+        <div class="info-box">
+          <span class="info-label">Giờ khám</span>
+          <strong th:text="${record.appointment.appointmentTime}"></strong>
+        </div>
+
+        <div class="info-box">
+          <span class="info-label">Chuyên khoa</span>
+          <strong th:text="${record.appointment.specialty.name}"></strong>
+        </div>
+
+        <div class="info-box">
+          <span class="info-label">Bác sĩ</span>
+          <strong th:text="${record.doctor.email}"></strong>
+        </div>
+
+        <div class="info-box">
+          <span class="info-label">Trạng thái lịch</span>
+          <strong th:text="${record.appointment.status}"></strong>
+        </div>
+      </div>
+
+      <hr>
+
+      <h2>Thông tin khám bệnh</h2>
+
+      <div class="medical-section">
+        <h3>Triệu chứng</h3>
+        <p th:text="${record.symptoms}"></p>
+      </div>
+
+      <div class="medical-section">
+        <h3>Chẩn đoán</h3>
+        <p th:text="${record.diagnosis}"></p>
+      </div>
+
+      <div class="medical-section">
+        <h3>Ghi chú</h3>
+        <p th:text="${record.note != null && !#strings.isEmpty(record.note) ? record.note : 'Không có ghi chú'}"></p>
+      </div>
+
+      <hr>
+
+      <div class="page-header">
+        <div>
+          <h2>Đơn thuốc</h2>
+          <p class="muted" th:if="${prescription != null}">
+            Trạng thái đơn:
+            <span class="status-pill" th:text="${prescription.status}"></span>
+          </p>
+        </div>
+      </div>
+
+      <table class="table" th:if="${prescription != null}">
+        <thead>
+        <tr>
+          <th>STT</th>
+          <th>Tên thuốc</th>
+          <th>Đơn vị</th>
+          <th>Số lượng</th>
+          <th>Cách dùng</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="detail, iter : ${prescriptionDetails}">
+          <td th:text="${iter.count}"></td>
+          <td th:text="${detail.medicine.name}"></td>
+          <td th:text="${detail.medicine.unit}"></td>
+          <td th:text="${detail.quantity}"></td>
+          <td th:text="${detail.instruction}"></td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(prescriptionDetails)}">
+          <td colspan="5" class="empty">Không có thuốc trong đơn.</td>
+        </tr>
+        </tbody>
+      </table>
+
+      <div class="alert error" th:if="${prescription == null}">
+        Hồ sơ này chưa có đơn thuốc.
+      </div>
+    </div>
+  </main>
+</div>
 </body>
 </html>

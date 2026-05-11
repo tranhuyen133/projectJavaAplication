@@ -1,10 +1,95 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Đăng ký</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="container center">
+  <div class="card auth-card">
+    <h2>Đăng ký tài khoản</h2>
+    <p class="muted">Tạo tài khoản mới trong hệ thống</p>
+
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+    <form method="post" action="/register" th:object="${registerRequest}">
+      <div class="form-group">
+        <label>Họ tên</label>
+        <input type="text"
+               th:field="*{fullName}"
+               th:classappend="${#fields.hasErrors('fullName')} ? 'input-error' : ''"
+               placeholder="Nhập họ tên">
+
+        <small class="field-error"
+               th:if="${#fields.hasErrors('fullName')}"
+               th:errors="*{fullName}">
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label>Số điện thoại</label>
+        <input type="text"
+               th:field="*{phone}"
+               th:classappend="${#fields.hasErrors('phone')} ? 'input-error' : ''"
+               placeholder="Nhập số điện thoại">
+
+        <small class="field-error"
+               th:if="${#fields.hasErrors('phone')}"
+               th:errors="*{phone}">
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email"
+               th:field="*{email}"
+               th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''"
+               placeholder="Nhập email">
+
+        <small class="field-error"
+               th:if="${#fields.hasErrors('email')}"
+               th:errors="*{email}">
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label>Mật khẩu</label>
+        <input type="password"
+               th:field="*{password}"
+               th:classappend="${#fields.hasErrors('password')} ? 'input-error' : ''"
+               placeholder="Ít nhất 6 ký tự">
+
+        <small class="field-error"
+               th:if="${#fields.hasErrors('password')}"
+               th:errors="*{password}">
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label>Vai trò</label>
+        <select th:field="*{role}"
+                th:classappend="${#fields.hasErrors('role')} ? 'input-error' : ''">
+          <option value="">-- Chọn vai trò --</option>
+          <option value="PATIENT">Bệnh nhân</option>
+          <option value="DOCTOR">Bác sĩ</option>
+          <option value="ADMIN">Quản trị viên</option>
+        </select>
+
+        <small class="field-error"
+               th:if="${#fields.hasErrors('role')}"
+               th:errors="*{role}">
+        </small>
+      </div>
+
+      <button class="btn full" type="submit">Đăng ký</button>
+    </form>
+
+    <p class="bottom-text">
+      Đã có tài khoản?
+      <a href="/login">Đăng nhập</a>
+    </p>
+  </div>
+</div>
 </body>
 </html>

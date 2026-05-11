@@ -1,10 +1,76 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Danh sách chờ khám</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/doctor/dashboard">Dashboard</a>
+    <a href="/doctor/examinations">Danh sách chờ khám</a>
+    <a href="/profile">Hồ sơ bác sĩ</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <div class="page-header">
+        <div>
+          <h1>Danh sách bệnh nhân chờ khám</h1>
+<!--          <p class="muted">CORE-06: Bác sĩ tiếp nhận các ca đang ở trạng thái Chờ khám.</p>-->
+        </div>
+      </div>
+
+      <div class="alert success" th:if="${param.completed}">
+        Lưu kết quả khám thành công. Đơn thuốc đã chuyển sang trạng thái Chờ cấp phát.
+      </div>
+
+      <table class="table">
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Bệnh nhân</th>
+          <th>Chuyên khoa</th>
+          <th>Ngày</th>
+          <th>Giờ</th>
+          <th>Lý do khám</th>
+          <th>Trạng thái</th>
+          <th>Hành động</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="appointment : ${appointments}">
+          <td th:text="${appointment.id}"></td>
+          <td th:text="${appointment.patient.email}"></td>
+          <td th:text="${appointment.specialty.name}"></td>
+          <td th:text="${appointment.appointmentDate}"></td>
+          <td th:text="${appointment.appointmentTime}"></td>
+          <td th:text="${appointment.reason}"></td>
+          <td>
+            <span class="status-pill">Chờ khám</span>
+          </td>
+          <td>
+            <a class="btn small"
+               th:href="@{/doctor/examinations/{id}(id=${appointment.id})}">
+              Tiếp nhận khám
+            </a>
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(appointments)}">
+          <td colspan="8" class="empty">Không có bệnh nhân nào đang chờ khám.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
 </body>
 </html>

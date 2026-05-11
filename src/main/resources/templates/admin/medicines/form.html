@@ -1,10 +1,97 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Form thuốc</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/medicines">Quản lý thuốc</a>
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h1 th:if="${medicineId == null}">Thêm thuốc mới</h1>
+      <h1 th:if="${medicineId != null}">Cập nhật thuốc</h1>
+
+      <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+      <form method="post"
+            th:object="${medicineRequest}"
+            th:action="${medicineId == null} ? @{/admin/medicines/create} : @{/admin/medicines/edit/{id}(id=${medicineId})}">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tên thuốc</label>
+            <input type="text"
+                   th:field="*{name}"
+                   th:classappend="${#fields.hasErrors('name')} ? 'input-error' : ''"
+                   placeholder="VD: Paracetamol">
+
+            <small class="field-error"
+                   th:if="${#fields.hasErrors('name')}"
+                   th:errors="*{name}">
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label>Đơn vị</label>
+            <input type="text"
+                   th:field="*{unit}"
+                   placeholder="VD: Viên, Hộp, Chai">
+          </div>
+
+          <div class="form-group">
+            <label>Số lượng tồn kho</label>
+            <input type="number"
+                   th:field="*{stockQuantity}"
+                   th:classappend="${#fields.hasErrors('stockQuantity')} ? 'input-error' : ''"
+                   min="0"
+                   placeholder="VD: 100">
+
+            <small class="field-error"
+                   th:if="${#fields.hasErrors('stockQuantity')}"
+                   th:errors="*{stockQuantity}">
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label>Giá</label>
+            <input type="number"
+                   th:field="*{price}"
+                   th:classappend="${#fields.hasErrors('price')} ? 'input-error' : ''"
+                   min="0"
+                   step="1000"
+                   placeholder="VD: 5000">
+
+            <small class="field-error"
+                   th:if="${#fields.hasErrors('price')}"
+                   th:errors="*{price}">
+            </small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Mô tả</label>
+          <textarea th:field="*{description}"
+                    rows="4"
+                    placeholder="Nhập mô tả thuốc"></textarea>
+        </div>
+
+        <button class="btn" type="submit">Lưu</button>
+        <a class="btn secondary" href="/admin/medicines">Quay lại</a>
+      </form>
+    </div>
+  </main>
+</div>
 </body>
 </html>

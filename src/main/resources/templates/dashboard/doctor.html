@@ -1,10 +1,47 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Dashboard Bác sĩ</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/doctor/dashboard">Dashboard</a>
+    <a href="/profile">Hồ sơ bác sĩ</a>
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h1>Trang bác sĩ</h1>
+<!--      <p>CORE-02: Chỉ tài khoản có role DOCTOR mới vào được trang này.</p>-->
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Hồ sơ bác sĩ</h3>
+        <p>Cập nhật chuyên khoa, bằng cấp, nơi làm việc.</p>
+        <a class="btn small" href="/profile">Xem hồ sơ</a>
+      </div>
+
+      <div class="card">
+        <h3>Danh sách chờ khám</h3>
+        <p>Xem các bệnh nhân đã đặt lịch và đang chờ khám.</p>
+        <a class="btn small" href="/doctor/examinations">Xem danh sách</a>
+      </div>
+
+      <div class="card">
+        <h3>Khám bệnh & kê đơn</h3>
+        <p>Nhập triệu chứng, chẩn đoán và kê thuốc cho bệnh nhân.</p>
+        <a class="btn small secondary" href="/doctor/examinations">Bắt đầu khám</a>
+      </div>
+    </div>
+  </main>
+</div>
 </body>
 </html>

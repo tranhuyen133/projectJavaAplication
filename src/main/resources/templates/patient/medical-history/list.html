@@ -1,10 +1,74 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Lịch sử khám bệnh</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/patient/dashboard">Dashboard</a>
+    <a href="/patient/appointments">Lịch khám của tôi</a>
+    <a href="/patient/appointments/create">Đặt lịch khám</a>
+    <a href="/patient/medical-history">Lịch sử khám</a>
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <div class="page-header">
+        <div>
+          <h1>Lịch sử khám bệnh</h1>
+          <p class="muted">
+            CORE-07: Xem lại các hồ sơ khám đã hoàn thành, gồm bác sĩ, chẩn đoán và đơn thuốc.
+          </p>
+        </div>
+      </div>
+
+      <table class="table">
+        <thead>
+        <tr>
+          <th>Mã hồ sơ</th>
+          <th>Ngày khám</th>
+          <th>Giờ khám</th>
+          <th>Chuyên khoa</th>
+          <th>Bác sĩ</th>
+          <th>Chẩn đoán</th>
+          <th>Hành động</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="record : ${records}">
+          <td th:text="${record.id}"></td>
+          <td th:text="${record.appointment.appointmentDate}"></td>
+          <td th:text="${record.appointment.appointmentTime}"></td>
+          <td th:text="${record.appointment.specialty.name}"></td>
+          <td th:text="${record.doctor.email}"></td>
+          <td th:text="${record.diagnosis}"></td>
+          <td>
+            <a class="btn small"
+               th:href="@{/patient/medical-history/{id}(id=${record.id})}">
+              Xem chi tiết
+            </a>
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(records)}">
+          <td colspan="7" class="empty">
+            Bạn chưa có hồ sơ khám nào. Hồ sơ chỉ xuất hiện sau khi bác sĩ hoàn tất khám.
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
 </body>
 </html>

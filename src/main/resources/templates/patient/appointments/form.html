@@ -1,10 +1,203 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Đặt lịch khám</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/patient/dashboard">Dashboard</a>
+    <a href="/patient/appointments">Lịch khám của tôi</a>
+    <a href="/patient/appointments/create">Đặt lịch khám</a>
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h1>Đặt lịch khám</h1>
+      <p class="muted">Chọn chuyên khoa trước, sau đó chọn bác sĩ, ngày và giờ khám.</p>
+
+      <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+      <form method="get" action="/patient/appointments/create">
+        <div class="form-group">
+          <label>Chọn chuyên khoa</label>
+          <select name="specialtyId" onchange="this.form.submit()">
+            <option value="">-- Chọn chuyên khoa --</option>
+            <option th:each="specialty : ${specialties}"
+                    th:value="${specialty.id}"
+                    th:selected="${selectedSpecialtyId != null and selectedSpecialtyId == specialty.id}"
+                    th:text="${specialty.name}">
+            </option>
+          </select>
+        </div>
+      </form>
+
+      <form method="post"
+            action="/patient/appointments/create"
+            th:object="${appointmentRequest}">
+
+        <input type="hidden" th:field="*{specialtyId}">
+
+        <small class="field-error"
+               th:if="${#fields.hasErrors('specialtyId')}"
+               th:errors="*{specialtyId}">
+        </small>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Bác sĩ</label>
+            <select th:field="*{doctorId}"
+                    id="doctorId"
+                    th:classappend="${#fields.hasErrors('doctorId')} ? 'input-error' : ''">
+              <option value="">-- Chọn bác sĩ --</option>
+
+              <option th:each="doctorProfile : ${doctors}"
+                      th:value="${doctorProfile.user.id}"
+                      th:text="${doctorProfile.user.email + ' - ' + doctorProfile.specialty + ' - ' + doctorProfile.degree}">
+              </option>
+            </select>
+
+            <small class="field-error"
+                   th:if="${#fields.hasErrors('doctorId')}"
+                   th:errors="*{doctorId}">
+            </small>
+
+            <small class="muted" th:if="${selectedSpecialtyId == null}">
+              Vui lòng chọn chuyên khoa trước.
+            </small>
+
+            <small class="muted" th:if="${selectedSpecialtyId != null and #lists.isEmpty(doctors)}">
+              Chuyên khoa này chưa có bác sĩ.
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label>Ngày khám</label>
+            <input type="date"
+                   th:field="*{appointmentDate}"
+                   id="appointmentDate"
+                   th:classappend="${#fields.hasErrors('appointmentDate')} ? 'input-error' : ''">
+
+            <small class="field-error"
+                   th:if="${#fields.hasErrors('appointmentDate')}"
+                   th:errors="*{appointmentDate}">
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label>Giờ khám</label>
+
+            <input type="hidden"
+                   th:field="*{appointmentTime}"
+                   id="appointmentTime">
+
+            <div class="slot-grid">
+              <button type="button" class="slot-btn" data-time="08:00">08:00</button>
+              <button type="button" class="slot-btn" data-time="08:30">08:30</button>
+              <button type="button" class="slot-btn" data-time="09:00">09:00</button>
+              <button type="button" class="slot-btn" data-time="09:30">09:30</button>
+              <button type="button" class="slot-btn" data-time="10:00">10:00</button>
+              <button type="button" class="slot-btn" data-time="10:30">10:30</button>
+              <button type="button" class="slot-btn" data-time="13:30">13:30</button>
+              <button type="button" class="slot-btn" data-time="14:00">14:00</button>
+              <button type="button" class="slot-btn" data-time="14:30">14:30</button>
+              <button type="button" class="slot-btn" data-time="15:00">15:00</button>
+              <button type="button" class="slot-btn" data-time="15:30">15:30</button>
+              <button type="button" class="slot-btn" data-time="16:00">16:00</button>
+            </div>
+
+            <small class="field-error"
+                   th:if="${#fields.hasErrors('appointmentTime')}"
+                   th:errors="*{appointmentTime}">
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label>Lý do khám</label>
+            <input type="text"
+                   th:field="*{reason}"
+                   placeholder="VD: Đau đầu, sốt, ho...">
+          </div>
+        </div>
+
+        <button class="btn" type="submit">Đặt lịch</button>
+        <a class="btn secondary" href="/patient/appointments">Quay lại</a>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script>
+  const doctorSelect = document.getElementById("doctorId");
+  const dateInput = document.getElementById("appointmentDate");
+  const timeInput = document.getElementById("appointmentTime");
+  const slotButtons = document.querySelectorAll(".slot-btn");
+
+  function resetSlots() {
+    slotButtons.forEach(btn => {
+      btn.disabled = false;
+      btn.classList.remove("selected", "disabled");
+      btn.textContent = btn.dataset.time;
+    });
+
+    timeInput.value = "";
+  }
+
+  async function loadBookedSlots() {
+    resetSlots();
+
+    const doctorId = doctorSelect.value;
+    const appointmentDate = dateInput.value;
+
+    if (!doctorId || !appointmentDate) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+              `/api/patient/appointments/booked-slots?doctorId=${doctorId}&appointmentDate=${appointmentDate}`
+      );
+
+      const bookedSlots = await response.json();
+
+      slotButtons.forEach(btn => {
+        const time = btn.dataset.time;
+
+        if (bookedSlots.includes(time)) {
+          btn.disabled = true;
+          btn.classList.add("disabled");
+          btn.textContent = time + " - Đã đặt";
+        }
+      });
+    } catch (error) {
+      console.error("Không tải được danh sách giờ đã đặt", error);
+    }
+  }
+
+  slotButtons.forEach(btn => {
+    btn.addEventListener("click", function () {
+      if (btn.disabled) {
+        return;
+      }
+
+      slotButtons.forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      timeInput.value = btn.dataset.time;
+    });
+  });
+
+  doctorSelect.addEventListener("change", loadBookedSlots);
+  dateInput.addEventListener("change", loadBookedSlots);
+
+  loadBookedSlots();
+</script>
 </body>
 </html>

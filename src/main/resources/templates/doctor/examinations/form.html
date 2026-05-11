@@ -1,10 +1,187 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Khám bệnh</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/doctor/dashboard">Dashboard</a>
+    <a href="/doctor/examinations">Danh sách chờ khám</a>
+    <a href="/profile">Hồ sơ bác sĩ</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h1>Khám bệnh</h1>
+      <p class="muted">
+        Nhập kết quả khám và kê thuốc cho bệnh nhân.
+      </p>
+
+      <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+      <div class="demo-box">
+        <strong>Thông tin lịch khám</strong>
+        <p>Bệnh nhân: <span th:text="${appointment.patient.userProfile.fullName}"></span></span></p>
+        <p>Chuyên khoa: <span th:text="${appointment.specialty.name}"></span></p>
+        <p>Ngày giờ:
+          <span th:text="${appointment.appointmentDate}"></span>
+          -
+          <span th:text="${appointment.appointmentTime}"></span>
+        </p>
+        <p>Lý do khám: <span th:text="${appointment.reason}"></span></p>
+      </div>
+
+      <form method="post"
+            th:object="${examinationRequest}"
+            th:action="@{/doctor/examinations/{id}(id=${appointment.id})}">
+
+        <div class="form-group">
+          <label>Triệu chứng</label>
+          <textarea th:field="*{symptoms}"
+                    th:classappend="${#fields.hasErrors('symptoms')} ? 'input-error' : ''"
+                    placeholder="VD: Sốt, ho, đau đầu..."></textarea>
+
+          <small class="field-error"
+                 th:if="${#fields.hasErrors('symptoms')}"
+                 th:errors="*{symptoms}">
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>Chẩn đoán</label>
+          <textarea th:field="*{diagnosis}"
+                    th:classappend="${#fields.hasErrors('diagnosis')} ? 'input-error' : ''"
+                    placeholder="VD: Viêm họng cấp..."></textarea>
+
+          <small class="field-error"
+                 th:if="${#fields.hasErrors('diagnosis')}"
+                 th:errors="*{diagnosis}">
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>Ghi chú</label>
+          <textarea th:field="*{note}"
+                    placeholder="Ghi chú thêm nếu có"></textarea>
+        </div>
+
+        <hr>
+
+        <div class="page-header">
+          <div>
+            <h2>Đơn thuốc</h2>
+            <p class="muted">Chọn thuốc từ danh mục thuốc đã tạo ở CORE-04.</p>
+          </div>
+
+          <button class="btn small" type="button" onclick="addMedicineRow()">
+            + Thêm thuốc
+          </button>
+        </div>
+
+        <div id="medicineRows">
+          <div class="medicine-row form-grid">
+            <div class="form-group">
+              <label>Thuốc</label>
+              <select name="medicineIds">
+                <option value="">-- Chọn thuốc --</option>
+                <option th:each="medicine : ${medicines}"
+                        th:value="${medicine.id}"
+                        th:text="${medicine.name + ' - còn ' + medicine.stockQuantity + ' ' + medicine.unit}">
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Số lượng</label>
+              <input type="number" name="quantities" min="1" placeholder="VD: 10">
+            </div>
+
+            <div class="form-group">
+              <label>Cách dùng</label>
+              <input type="text" name="instructions" placeholder="VD: Uống 2 viên/ngày">
+            </div>
+
+            <div class="form-group">
+              <label>&nbsp;</label>
+              <button class="btn danger small" type="button" onclick="removeMedicineRow(this)">
+                Xóa
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn" type="submit">Lưu kết quả khám</button>
+        <a class="btn secondary" href="/doctor/examinations">Quay lại</a>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script th:inline="javascript">
+  const medicines = /*[[${medicines}]]*/ [];
+
+  function addMedicineRow() {
+    const container = document.getElementById("medicineRows");
+
+    let options = '<option value="">-- Chọn thuốc --</option>';
+
+    medicines.forEach(function (medicine) {
+      options += `
+                <option value="${medicine.id}">
+                    ${medicine.name} - còn ${medicine.stockQuantity} ${medicine.unit || ''}
+                </option>
+            `;
+    });
+
+    const row = document.createElement("div");
+    row.className = "medicine-row form-grid";
+    row.innerHTML = `
+            <div class="form-group">
+                <label>Thuốc</label>
+                <select name="medicineIds">
+                    ${options}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Số lượng</label>
+                <input type="number" name="quantities" min="1" placeholder="VD: 10">
+            </div>
+
+            <div class="form-group">
+                <label>Cách dùng</label>
+                <input type="text" name="instructions" placeholder="VD: Uống 2 viên/ngày">
+            </div>
+
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <button class="btn danger small" type="button" onclick="removeMedicineRow(this)">
+                    Xóa
+                </button>
+            </div>
+        `;
+
+    container.appendChild(row);
+  }
+
+  function removeMedicineRow(button) {
+    const rows = document.querySelectorAll(".medicine-row");
+
+    if (rows.length <= 1) {
+      alert("Phải có ít nhất một dòng thuốc.");
+      return;
+    }
+
+    button.closest(".medicine-row").remove();
+  }
+</script>
 </body>
 </html>

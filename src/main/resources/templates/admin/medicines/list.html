@@ -1,10 +1,92 @@
 <!DOCTYPE html>
-<html lang="en_xmlns:th="http://www.thymeleaf.org"">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Quản lý thuốc</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-$END$
+<div class="layout">
+  <aside class="sidebar">
+    <h2>HealthyCare</h2>
+    <a href="/admin/dashboard">Dashboard</a>
+    <a href="/admin/medicines">Quản lý thuốc</a>
+    <a href="/profile">Hồ sơ cá nhân</a>
+
+    <form method="post" action="/logout">
+      <button class="logout-btn" type="submit">Đăng xuất</button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <div class="page-header">
+        <div>
+          <h1>Quản lý danh mục thuốc</h1>
+<!--          <p class="muted">CORE-04: Admin thêm, xem, sửa, xóa thuốc.</p>-->
+        </div>
+
+        <a class="btn" href="/admin/medicines/create">+ Thêm thuốc</a>
+      </div>
+
+      <div class="alert success" th:if="${param.created}">
+        Thêm thuốc thành công.
+      </div>
+
+      <div class="alert success" th:if="${param.updated}">
+        Cập nhật thuốc thành công.
+      </div>
+
+      <div class="alert success" th:if="${param.deleted}">
+        Xóa thuốc thành công.
+      </div>
+
+      <table class="table">
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tên thuốc</th>
+          <th>Đơn vị</th>
+          <th>Tồn kho</th>
+          <th>Giá</th>
+          <th>Mô tả</th>
+          <th>Hành động</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="medicine : ${medicines}">
+          <td th:text="${medicine.id}"></td>
+          <td th:text="${medicine.name}"></td>
+          <td th:text="${medicine.unit}"></td>
+          <td>
+            <span class="status-pill" th:text="${medicine.stockQuantity} + ' còn lại'"></span>
+          </td>
+          <td>
+            <strong th:text="${#numbers.formatDecimal(medicine.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></strong>
+          </td>
+          <td th:text="${medicine.description}"></td>
+          <td>
+            <a class="btn small" th:href="@{/admin/medicines/edit/{id}(id=${medicine.id})}">
+              Sửa
+            </a>
+
+            <form class="inline-form"
+                  method="post"
+                  th:action="@{/admin/medicines/delete/{id}(id=${medicine.id})}"
+                  onsubmit="return confirm('Bạn có chắc muốn xóa thuốc này?')">
+              <button class="btn danger small" type="submit">Xóa</button>
+            </form>
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(medicines)}">
+          <td colspan="7" class="empty">Chưa có thuốc nào.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
 </body>
 </html>
